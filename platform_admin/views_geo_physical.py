@@ -22,7 +22,9 @@ from .forms_update import (
 
 @login_required
 def geo_physical_detail_view(request, pk):
-    object = GeoPhysicalData.my_objects.get(id=pk)
+    object = GeoPhysicalData.my_objects.select_related(
+        'geo_political_zone', 'state', 'city', 'clan', 'category'
+    ).get(id=pk)
 
     if object.clan:
         form = GeoPhysicalClanUpdateForm(request.POST or None, request.FILES or None, instance=object)
@@ -126,7 +128,9 @@ def list_load_geo_physicals_view(request):
 
 def _load_geo_physicals(request):
     page = request.GET.get("page")
-    geo_physicals = GeoPhysicalData.my_objects.all().order_by('-date_created')
+    geo_physicals = GeoPhysicalData.my_objects.all().select_related(
+        'geo_political_zone', 'state', 'city', 'clan', 'category'
+    ).order_by('-date_created')
     paginator = Paginator(geo_physicals, 20)
     try:
         geo_physicals = paginator.page(page)
@@ -329,7 +333,9 @@ def list_search_geo_physical_data_view(request):
 def _search_geo_physical_data(request):
     search = request.GET.get("search")
     page = request.GET.get("page")
-    geo_physicals = GeoPhysicalData.my_objects.all().order_by('-id')
+    geo_physicals = GeoPhysicalData.my_objects.all().select_related(
+        'geo_political_zone', 'state', 'city', 'clan', 'category'
+    ).order_by('-id')
     
     if search:
         geo_physicals = geo_physicals.filter(description__icontains=search)
@@ -369,7 +375,9 @@ def list_load_user_geo_physicals_view(request):
 def _load_user_geo_physicals(request):
     page = request.GET.get("page")
     user = request.user.account_profile
-    user_geo_physicals = GeoPhysicalData.my_objects.filter(user=user).order_by('-date_created')
+    user_geo_physicals = GeoPhysicalData.my_objects.filter(user=user).select_related(
+        'geo_political_zone', 'state', 'city', 'clan', 'category'
+    ).order_by('-date_created')
     paginator = Paginator(user_geo_physicals, 20)
     try:
         user_geo_physicals = paginator.page(page)
@@ -411,7 +419,9 @@ def list_load_geo_physical_geo_zone_details_view(request, geozone_pk):
 @login_required
 def _load_geo_physical_geo_zone_details(request, geozone_pk):
     page = request.GET.get("page")
-    geo_physical_geo_zone_details = GeoPhysicalData.my_objects.filter(geo_political_zone=geozone_pk).order_by('-date_created')
+    geo_physical_geo_zone_details = GeoPhysicalData.my_objects.filter(geo_political_zone=geozone_pk).select_related(
+        'geo_political_zone', 'state', 'city', 'clan', 'category'
+    ).order_by('-date_created')
     paginator = Paginator(geo_physical_geo_zone_details, 20)
     try:
         geo_physical_geo_zone_details = paginator.page(page)
@@ -451,7 +461,9 @@ def list_load_geo_physical_state_location_details_view(request, state_location_p
 @login_required
 def _load_geo_physical_state_location_details(request, state_location_pk):
     page = request.GET.get("page")
-    geo_physical_state_location_details = GeoPhysicalData.my_objects.filter(state=state_location_pk).order_by('-date_created')
+    geo_physical_state_location_details = GeoPhysicalData.my_objects.filter(state=state_location_pk).select_related(
+        'geo_political_zone', 'state', 'city', 'clan', 'category'
+    ).order_by('-date_created')
     paginator = Paginator(geo_physical_state_location_details, 20)
     try:
         geo_physical_state_location_details = paginator.page(page)
@@ -493,7 +505,9 @@ def list_load_geo_physical_city_location_details_view(request, city_location_pk)
 @login_required
 def _load_geo_physical_city_location_details(request, city_location_pk):
     page = request.GET.get("page")
-    geo_physical_city_location_details = GeoPhysicalData.my_objects.filter(city=city_location_pk).order_by('-date_created')
+    geo_physical_city_location_details = GeoPhysicalData.my_objects.filter(city=city_location_pk).select_related(
+        'geo_political_zone', 'state', 'city', 'clan', 'category'
+    ).order_by('-date_created')
     paginator = Paginator(geo_physical_city_location_details, 20)
     try:
         geo_physical_city_location_details = paginator.page(page)
@@ -534,7 +548,9 @@ def list_load_geo_physical_clan_location_details_view(request, clan_location_pk)
 @login_required
 def _load_geo_physical_clan_location_details(request, clan_location_pk):
     page = request.GET.get("page")
-    geo_physical_clan_location_details = GeoPhysicalData.my_objects.filter(clan=clan_location_pk).order_by('-date_created')
+    geo_physical_clan_location_details = GeoPhysicalData.my_objects.filter(clan=clan_location_pk).select_related(
+        'geo_political_zone', 'state', 'city', 'clan', 'category'
+    ).order_by('-date_created')
     paginator = Paginator(geo_physical_clan_location_details, 20)
     try:
         geo_physical_clan_location_details = paginator.page(page)
@@ -572,8 +588,10 @@ def list_load_geo_physical_category_details_view(request, category_pk):
 @login_required
 def _load_geo_physical_category_details(request, category_pk):
     page = request.GET.get("page")
-    geo_physical_category_details = GeoPhysicalData.my_objects.filter(category=category_pk).order_by('-date_created')
-    paginator = Paginator(geo_physical_category_details, 2)
+    geo_physical_category_details = GeoPhysicalData.my_objects.filter(category=category_pk).select_related(
+        'geo_political_zone', 'state', 'city', 'clan', 'category'
+    ).order_by('-date_created')
+    paginator = Paginator(geo_physical_category_details, 20)
     try:
         geo_physical_category_details = paginator.page(page)
     except PageNotAnInteger:

@@ -39,38 +39,38 @@ class MarketSectorForm(forms.ModelForm):
     state = forms.ModelChoiceField(
             label='State Location',
             widget=forms.Select(attrs={'class': 'form-control'}),
-            queryset=State.objects.all(),
+            queryset=State.objects.none(),
         )
 
 
     city = forms.ModelChoiceField(
             label='City',
             widget=forms.Select(attrs={'class': 'form-control'}),
-            queryset=City.objects.all(),
+            queryset=City.objects.none(),
         )
 
     clan = forms.ModelChoiceField(
             label='Clan',
             widget=forms.Select(attrs={'class': 'form-control'}),
-            queryset=Clan.objects.all(),
+            queryset=Clan.objects.none(),
         )
 
     geo_political_zone = forms.ModelChoiceField(
             label='Geo Political Zone',
             widget=forms.Select(attrs={'class': 'form-control'}),
-            queryset=GeoPoliticalZone.objects.all(),
+            queryset=GeoPoliticalZone.objects.none(),
         )
 
     category = forms.ModelChoiceField(
             label='Market Sector Category',
             widget=forms.Select(attrs={'class': 'form-control'}),
-            queryset=MarketSectorCategory.objects.all(),
+            queryset=MarketSectorCategory.objects.none(),
         )
 
     sub_category = forms.ModelChoiceField(
             label='Market Sector Sub Category',
             widget=forms.Select(attrs={'class': 'form-control'}),
-            queryset=MarketSectorSubCategory.objects.all(),
+            queryset=MarketSectorSubCategory.objects.none(),
         )
     
     description = RichTextUploadingFormField(required=True,)
@@ -282,32 +282,32 @@ class HistoricalForm(forms.ModelForm):
     state = forms.ModelChoiceField(
             label='State Location',
             widget=forms.Select(attrs={'class': 'form-control'}),
-            queryset=State.objects.all(),
+            queryset=State.objects.none(),
         )
 
 
     city = forms.ModelChoiceField(
             label='City',
             widget=forms.Select(attrs={'class': 'form-control'}),
-            queryset=City.objects.all(),
+            queryset=City.objects.none(),
         )
 
     clan = forms.ModelChoiceField(
             label='Clan',
             widget=forms.Select(attrs={'class': 'form-control'}),
-            queryset=Clan.objects.all(),
+            queryset=Clan.objects.none(),
         )
 
     geo_political_zone = forms.ModelChoiceField(
             label='Geo Political Zone',
             widget=forms.Select(attrs={'class': 'form-control'}),
-            queryset=GeoPoliticalZone.objects.all(),
+            queryset=GeoPoliticalZone.objects.none(),
         )
 
     category = forms.ModelChoiceField(
             label='Market Sector Category',
             widget=forms.Select(attrs={'class': 'form-control'}),
-            queryset=HistoricalCategory.objects.all(),
+            queryset=HistoricalCategory.objects.none(),
         )
     
     description = RichTextUploadingFormField(required=True,)
@@ -399,32 +399,32 @@ class GeoPhysicalForm(forms.ModelForm):
     state = forms.ModelChoiceField(
             label='State Location',
             widget=forms.Select(attrs={'class': 'form-control'}),
-            queryset=State.objects.all(),
+            queryset=State.objects.none(),
         )
 
 
     city = forms.ModelChoiceField(
             label='City',
             widget=forms.Select(attrs={'class': 'form-control'}),
-            queryset=City.objects.all(),
+            queryset=City.objects.none(),
         )
 
     clan = forms.ModelChoiceField(
             label='Clan',
             widget=forms.Select(attrs={'class': 'form-control'}),
-            queryset=Clan.objects.all(),
+            queryset=Clan.objects.none(),
         )
 
     geo_political_zone = forms.ModelChoiceField(
             label='Geo Political Zone',
             widget=forms.Select(attrs={'class': 'form-control'}),
-            queryset=GeoPoliticalZone.objects.all(),
+            queryset=GeoPoliticalZone.objects.none(),
         )
 
     category = forms.ModelChoiceField(
             label='Market Sector Category',
             widget=forms.Select(attrs={'class': 'form-control'}),
-            queryset=GeoPhysicalCategory.objects.all(),
+            queryset=GeoPhysicalCategory.objects.none(),
         )
     
     description = RichTextUploadingFormField(required=True,)

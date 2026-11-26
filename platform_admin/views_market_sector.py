@@ -22,7 +22,9 @@ from .forms_update import (MarketSectorUpdateForm,
 
 @login_required
 def market_sector_detail_view(request, pk):
-    object = MarketSector.my_objects.get(id=pk)
+    object = MarketSector.my_objects.select_related(
+        'geo_political_zone', 'state', 'city', 'clan', 'category', 'sub_category'
+    ).get(id=pk)
 
     if object.clan:
         form = MarketSectorClanUpdateForm(request.POST or None, request.FILES or None, instance=object)
@@ -124,7 +126,9 @@ def list_load_market_sectors_view(request):
 
 def _load_market_sectors(request):
     page = request.GET.get("page")
-    market_sectors = MarketSector.my_objects.all().order_by('-date_created')
+    market_sectors = MarketSector.my_objects.all().select_related(
+        'geo_political_zone', 'state', 'city', 'clan', 'category', 'sub_category'
+    ).order_by('-date_created')
     paginator = Paginator(market_sectors, 50)
     try:
         market_sectors = paginator.page(page)
@@ -341,7 +345,9 @@ def list_search_market_sector_data_view(request):
 def _search_market_sector_data(request):
     search = request.GET.get("search")
     page = request.GET.get("page")
-    market_sectors = MarketSector.my_objects.all().order_by('-id')
+    market_sectors = MarketSector.my_objects.all().select_related(
+        'geo_political_zone', 'state', 'city', 'clan', 'category', 'sub_category'
+    ).order_by('-id')
     
     if search:
         # orders = orders.filter(city__name__icontains=search)
@@ -381,7 +387,9 @@ def list_load_user_market_sectors_view(request):
 def _load_user_market_sectors(request):
     page = request.GET.get("page")
     user = request.user.account_profile
-    user_market_sectors = MarketSector.my_objects.filter(user=user).order_by('-date_created')
+    user_market_sectors = MarketSector.my_objects.filter(user=user).select_related(
+        'geo_political_zone', 'state', 'city', 'clan', 'category', 'sub_category'
+    ).order_by('-date_created')
     paginator = Paginator(user_market_sectors, 20)
     try:
         user_market_sectors = paginator.page(page)
@@ -420,7 +428,9 @@ def list_load_market_sector_geo_zone_details_view(request, geozone_pk):
 @login_required
 def _load_market_sector_geo_zone_details(request, geozone_pk):
     page = request.GET.get("page")
-    market_sector_geo_zone_details = MarketSector.my_objects.filter(geo_political_zone=geozone_pk).order_by('-date_created')
+    market_sector_geo_zone_details = MarketSector.my_objects.filter(geo_political_zone=geozone_pk).select_related(
+        'geo_political_zone', 'state', 'city', 'clan', 'category', 'sub_category'
+    ).order_by('-date_created')
     paginator = Paginator(market_sector_geo_zone_details, 20)
     try:
         market_sector_geo_zone_details = paginator.page(page)
@@ -463,7 +473,9 @@ def list_load_market_sector_state_location_details_view(request, state_location_
 @login_required
 def _load_market_sector_state_location_details(request, state_location_pk):
     page = request.GET.get("page")
-    market_sector_state_location_details = MarketSector.my_objects.filter(state=state_location_pk).order_by('-date_created')
+    market_sector_state_location_details = MarketSector.my_objects.filter(state=state_location_pk).select_related(
+        'geo_political_zone', 'state', 'city', 'clan', 'category', 'sub_category'
+    ).order_by('-date_created')
     paginator = Paginator(market_sector_state_location_details, 20)
     try:
         market_sector_state_location_details = paginator.page(page)
@@ -507,7 +519,9 @@ def list_load_market_sector_city_location_details_view(request, city_location_pk
 @login_required
 def _load_market_sector_city_location_details(request, city_location_pk):
     page = request.GET.get("page")
-    market_sector_city_location_details = MarketSector.my_objects.filter(city=city_location_pk).order_by('-date_created')
+    market_sector_city_location_details = MarketSector.my_objects.filter(city=city_location_pk).select_related(
+        'geo_political_zone', 'state', 'city', 'clan', 'category', 'sub_category'
+    ).order_by('-date_created')
     paginator = Paginator(market_sector_city_location_details, 20)
     try:
         market_sector_city_location_details = paginator.page(page)
@@ -550,7 +564,9 @@ def list_load_market_sector_clan_location_details_view(request, clan_location_pk
 @login_required
 def _load_market_sector_clan_location_details(request, clan_location_pk):
     page = request.GET.get("page")
-    market_sector_clan_location_details = MarketSector.my_objects.filter(clan=clan_location_pk).order_by('-date_created')
+    market_sector_clan_location_details = MarketSector.my_objects.filter(clan=clan_location_pk).select_related(
+        'geo_political_zone', 'state', 'city', 'clan', 'category', 'sub_category'
+    ).order_by('-date_created')
     paginator = Paginator(market_sector_clan_location_details, 20)
     try:
         market_sector_clan_location_details = paginator.page(page)
@@ -588,7 +604,9 @@ def list_load_market_sector_category_details_view(request, category_pk):
 @login_required
 def _load_market_sector_category_details(request, category_pk):
     page = request.GET.get("page")
-    market_sector_category_details = MarketSector.my_objects.filter(category=category_pk).order_by('-date_created')
+    market_sector_category_details = MarketSector.my_objects.filter(category=category_pk).select_related(
+        'geo_political_zone', 'state', 'city', 'clan', 'category', 'sub_category'
+    ).order_by('-date_created')
     paginator = Paginator(market_sector_category_details, 20)
     try:
         market_sector_category_details = paginator.page(page)
@@ -626,8 +644,10 @@ def list_load_market_sector_subcategory_details_view(request, subcategory_pk):
 @login_required
 def _load_market_sector_subcategory_details(request, subcategory_pk):
     page = request.GET.get("page")
-    market_sector_subcategory_details = MarketSector.my_objects.filter(sub_category=subcategory_pk).order_by('-date_created')
-    paginator = Paginator(market_sector_subcategory_details, 2)
+    market_sector_subcategory_details = MarketSector.my_objects.filter(sub_category=subcategory_pk).select_related(
+        'geo_political_zone', 'state', 'city', 'clan', 'category', 'sub_category'
+    ).order_by('-date_created')
+    paginator = Paginator(market_sector_subcategory_details, 20)
     try:
         market_sector_subcategory_details = paginator.page(page)
     except PageNotAnInteger:

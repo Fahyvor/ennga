@@ -165,6 +165,17 @@ def process_territorial_nodes_csv(
     allocated_seqs = {}       # prefix -> int sequence counter
     next_clan_seq_by_state = {}  # state_key -> sequential tracker for brand new clans created in this batch
 
+    # Pre-load all active Cities once to eliminate thousands of per-row database queries
+    all_cities_qs = City.objects.filter(is_deleted=False).select_related('state__geo_political_zone', 'state__country')
+    cities_by_state_and_name = {}
+    cities_by_name = {}
+    for c_obj in all_cities_qs:
+        c_name_lower = c_obj.name.strip().lower()
+        if c_obj.state_id:
+            cities_by_state_and_name[(c_obj.state_id, c_name_lower)] = c_obj
+        if c_name_lower not in cities_by_name:
+            cities_by_name[c_name_lower] = c_obj
+
     preview_rows = []
     total_valid = 0
     total_skipped = 0
@@ -285,10 +296,21 @@ def process_territorial_nodes_csv(
         row_city_val = (row.get('city') or row.get('lga') or row.get('city_name') or '').strip()
         ct = None
         if row_city_val:
+            row_city_clean = row_city_val.lower()
             if st:
-                ct = City.objects.filter(name__iexact=row_city_val, state=st, is_deleted=False).first()
+                ct = cities_by_state_and_name.get((st.id, row_city_clean))
             if not ct:
-                ct = City.objects.filter(name__iexact=row_city_val, is_deleted=False).first()
+                ct = cities_by_name.get(row_city_clean)
+            if not ct:
+                # Fallback to database query if not in memory
+                if st:
+                    ct = City.objects.filter(name__iexact=row_city_val, state=st, is_deleted=False).first()
+                if not ct:
+                    ct = City.objects.filter(name__iexact=row_city_val, is_deleted=False).first()
+                if ct:
+                    cities_by_name[row_city_clean] = ct
+                    if ct.state_id:
+                        cities_by_state_and_name[(ct.state_id, row_city_clean)] = ct
         if not ct and default_city:
             ct = default_city
 
@@ -529,6 +551,12 @@ def process_territorial_nodes_csv(
             if existing_node:
                 is_existing = True
                 generated_node_id = existing_node.node_id or existing_node.display_node_id
+                nodes_cache[node_batch_key] = {
+                    'obj': existing_node,
+                    'node_id': generated_node_id,
+                    'node_type': node_type,
+                    'seen_in_batch': True
+                }
 
         resolved_lga_name = ct.name if ct else (row_city_val or getattr(clan_info.get('city'), 'name', '-'))
         resolved_state_name = st.name if st else (row_state_val or getattr(clan_info.get('state'), 'name', '-'))

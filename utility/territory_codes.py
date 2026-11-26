@@ -95,11 +95,15 @@ def get_geo_zone_code(geo_zone):
     return 'SS'
 
 
+_STATE_RESOLVE_CACHE = {}
+
+
 def resolve_state(val):
     """
     Robustly resolves a State model instance from an ID (int/str),
     or state name (with spaces, hyphens, optional 'State' suffix, case-insensitive).
     Prevents Cross-River and Rivers from ever cross-matching.
+    Caches lookups in-memory to prevent repeated database round-trips.
     """
     if not val:
         return None
@@ -113,24 +117,36 @@ def resolve_state(val):
     if not val_str:
         return None
 
+    cache_key = val_str.lower()
+    if cache_key in _STATE_RESOLVE_CACHE:
+        return _STATE_RESOLVE_CACHE[cache_key]
+
+    state_obj = None
     if val_str.isdigit():
-        return State.objects.filter(id=int(val_str), is_deleted=False).first()
+        state_obj = State.objects.filter(id=int(val_str), is_deleted=False).first()
+    else:
+        val_clean = val_str
+        if val_clean.lower().endswith(' state'):
+            val_clean = val_clean[:-6].strip()
 
-    val_clean = val_str
-    if val_clean.lower().endswith(' state'):
-        val_clean = val_clean[:-6].strip()
+        clean = val_clean.replace('_', ' ')
+        with_hyphen = clean.replace(' ', '-')
+        with_space = clean.replace('-', ' ')
+        state_obj = State.objects.filter(
+            Q(name__iexact=val_str) |
+            Q(name__iexact=val_clean) |
+            Q(name__iexact=clean) |
+            Q(name__iexact=with_hyphen) |
+            Q(name__iexact=with_space),
+            is_deleted=False
+        ).first()
 
-    clean = val_clean.replace('_', ' ')
-    with_hyphen = clean.replace(' ', '-')
-    with_space = clean.replace('-', ' ')
-    return State.objects.filter(
-        Q(name__iexact=val_str) |
-        Q(name__iexact=val_clean) |
-        Q(name__iexact=clean) |
-        Q(name__iexact=with_hyphen) |
-        Q(name__iexact=with_space),
-        is_deleted=False
-    ).first()
+    if state_obj:
+        _STATE_RESOLVE_CACHE[cache_key] = state_obj
+        _STATE_RESOLVE_CACHE[str(state_obj.id)] = state_obj
+        _STATE_RESOLVE_CACHE[state_obj.name.strip().lower()] = state_obj
+
+    return state_obj
 
 
 def get_state_code(state):

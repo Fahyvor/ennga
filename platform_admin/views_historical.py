@@ -29,7 +29,9 @@ from .forms_update import (HistoricalUpdateForm,
 
 @login_required
 def historical_detail_view(request, pk):
-    object = Historical.my_objects.get(id=pk)
+    object = Historical.my_objects.select_related(
+        'geo_political_zone', 'state', 'city', 'clan', 'category'
+    ).get(id=pk)
 
     if object.clan:
         form = HistoricalClanUpdateForm(request.POST or None, request.FILES or None, instance=object)
@@ -140,7 +142,9 @@ def list_load_historicals_view(request):
 @login_required
 def _load_historicals(request):
     page = request.GET.get("page")
-    historicals = Historical.my_objects.all().order_by('-date_created')
+    historicals = Historical.my_objects.all().select_related(
+        'geo_political_zone', 'state', 'city', 'clan', 'category'
+    ).order_by('-date_created')
     paginator = Paginator(historicals, 20)
     try:
         historicals = paginator.page(page)
@@ -326,7 +330,9 @@ def list_search_historical_data_view(request):
 def _search_historical_data(request):
     search = request.GET.get("search")
     page = request.GET.get("page")
-    historicals = Historical.my_objects.all().order_by('-id')
+    historicals = Historical.my_objects.all().select_related(
+        'geo_political_zone', 'state', 'city', 'clan', 'category'
+    ).order_by('-id')
     
     if search:
         historicals = historicals.filter(description__icontains=search)
@@ -364,7 +370,9 @@ def list_load_user_historicals_view(request):
 def _load_user_historicals(request):
     page = request.GET.get("page")
     user = request.user.account_profile
-    user_historicals = Historical.my_objects.filter(user=user).order_by('-date_created')
+    user_historicals = Historical.my_objects.filter(user=user).select_related(
+        'geo_political_zone', 'state', 'city', 'clan', 'category'
+    ).order_by('-date_created')
     paginator = Paginator(user_historicals, 20)
     try:
         user_historicals = paginator.page(page)
@@ -406,7 +414,9 @@ def list_load_historical_geo_zone_details_view(request, geozone_pk):
 @login_required
 def _load_historical_geo_zone_details(request, geozone_pk):
     page = request.GET.get("page")
-    historical_geo_zone_details = Historical.my_objects.filter(geo_political_zone=geozone_pk).order_by('-date_created')
+    historical_geo_zone_details = Historical.my_objects.filter(geo_political_zone=geozone_pk).select_related(
+        'geo_political_zone', 'state', 'city', 'clan', 'category'
+    ).order_by('-date_created')
     paginator = Paginator(historical_geo_zone_details, 20)
     try:
         historical_geo_zone_details = paginator.page(page)
@@ -449,7 +459,9 @@ def list_load_historical_state_location_details_view(request, state_location_pk)
 @login_required
 def _load_historical_state_location_details(request, state_location_pk):
     page = request.GET.get("page")
-    historical_state_location_details = Historical.my_objects.filter(state=state_location_pk).order_by('-date_created')
+    historical_state_location_details = Historical.my_objects.filter(state=state_location_pk).select_related(
+        'geo_political_zone', 'state', 'city', 'clan', 'category'
+    ).order_by('-date_created')
     paginator = Paginator(historical_state_location_details, 20)
     try:
         historical_state_location_details = paginator.page(page)
@@ -493,7 +505,9 @@ def list_load_historical_city_location_details_view(request, city_location_pk):
 @login_required
 def _load_historical_city_location_details(request, city_location_pk):
     page = request.GET.get("page")
-    historical_city_location_details = Historical.my_objects.filter(city=city_location_pk).order_by('-date_created')
+    historical_city_location_details = Historical.my_objects.filter(city=city_location_pk).select_related(
+        'geo_political_zone', 'state', 'city', 'clan', 'category'
+    ).order_by('-date_created')
     paginator = Paginator(historical_city_location_details, 20)
     try:
         historical_city_location_details = paginator.page(page)
@@ -536,7 +550,9 @@ def list_load_historical_clan_location_details_view(request, clan_location_pk):
 @login_required
 def _load_historical_clan_location_details(request, clan_location_pk):
     page = request.GET.get("page")
-    historical_clan_location_details = Historical.my_objects.filter(clan=clan_location_pk).order_by('-date_created')
+    historical_clan_location_details = Historical.my_objects.filter(clan=clan_location_pk).select_related(
+        'geo_political_zone', 'state', 'city', 'clan', 'category'
+    ).order_by('-date_created')
     paginator = Paginator(historical_clan_location_details, 20)
     try:
         historical_clan_location_details = paginator.page(page)
@@ -576,7 +592,9 @@ def list_load_historical_category_details_view(request, category_pk):
 @login_required
 def _load_historical_category_details(request, category_pk):
     page = request.GET.get("page")
-    historical_category_details = Historical.my_objects.filter(category=category_pk).order_by('-date_created')
+    historical_category_details = Historical.my_objects.filter(category=category_pk).select_related(
+        'geo_political_zone', 'state', 'city', 'clan', 'category'
+    ).order_by('-date_created')
     paginator = Paginator(historical_category_details, 20)
     try:
         historical_category_details = paginator.page(page)

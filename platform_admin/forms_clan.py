@@ -380,7 +380,7 @@ class TerritorialInfrastructureForm(forms.ModelForm):
             'class': 'form-control form-control-modern',
             'id': 'id_infra_clan'
         }),
-        queryset=Clan.objects.filter(is_deleted=False).order_by('name'),
+        queryset=Clan.objects.filter(is_deleted=False).only('id', 'name', 'code', 'node_id').order_by('name'),
         required=True
     )
     subclan = forms.ModelChoiceField(
@@ -391,7 +391,7 @@ class TerritorialInfrastructureForm(forms.ModelForm):
             'class': 'form-control form-control-modern',
             'id': 'id_infra_subclan'
         }),
-        queryset=SubClan.objects.filter(is_deleted=False).order_by('name')
+        queryset=SubClan.objects.none()
     )
     name = forms.CharField(
         label='Infrastructure Name / Title',
@@ -499,5 +499,7 @@ class TerritorialInfrastructureForm(forms.ModelForm):
             clan_id = self.instance.clan.id
 
         if clan_id:
-            self.fields['subclan'].queryset = SubClan.objects.filter(clan_id=clan_id, is_deleted=False).order_by('name')
+            self.fields['subclan'].queryset = SubClan.objects.filter(
+                clan_id=clan_id, is_deleted=False
+            ).only('id', 'name', 'node_id', 'node_type').order_by('name')
 

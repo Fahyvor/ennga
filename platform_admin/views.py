@@ -50,7 +50,11 @@ def dashboard(request):
         lambda: list(Clan.objects.filter(is_deleted=False).select_related('city', 'state').only('id', 'name', 'code', 'node_id', 'city_id', 'city__name', 'state_id', 'state__name', 'geo_political_zone_id').order_by('name')),
         3600
     )
-    all_users = Account.objects.filter(is_active=True).select_related('account_profile').only('id', 'first_name', 'last_name', 'username', 'email', 'account_profile__id').order_by('first_name', 'username')
+    all_users = cache.get_or_set(
+        'dashboard_all_users_list',
+        lambda: list(Account.objects.filter(is_active=True).select_related('account_profile').only('id', 'first_name', 'last_name', 'username', 'email', 'account_profile__id').order_by('first_name', 'username')),
+        300
+    )
     all_states = cache.get_or_set(
         'all_states_list',
         lambda: list(State.objects.filter(is_deleted=False).order_by('name')),

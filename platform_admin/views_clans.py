@@ -854,20 +854,24 @@ def clan_detail_view(request, pk):
 
     # Data records under this clan
     historical_records = list(Historical.objects.filter(clan=clan, is_deleted=False).select_related('category').order_by('-date_created')[:15])
-    historical_count = Historical.objects.filter(clan=clan, is_deleted=False).count()
+    historical_count = len(historical_records) if len(historical_records) < 15 else Historical.objects.filter(clan=clan, is_deleted=False).count()
 
     market_records = list(MarketSector.objects.filter(clan=clan, is_deleted=False).select_related('category', 'sub_category').order_by('-date_created')[:15])
-    market_count = MarketSector.objects.filter(clan=clan, is_deleted=False).count()
+    market_count = len(market_records) if len(market_records) < 15 else MarketSector.objects.filter(clan=clan, is_deleted=False).count()
 
     geo_records = list(GeoPhysicalData.objects.filter(clan=clan, is_deleted=False).select_related('category').order_by('-date_created')[:15])
-    geo_count = GeoPhysicalData.objects.filter(clan=clan, is_deleted=False).count()
+    geo_count = len(geo_records) if len(geo_records) < 15 else GeoPhysicalData.objects.filter(clan=clan, is_deleted=False).count()
 
     # Managers with access
     assigned_managers = clan.managers.all().select_related('user').order_by('user__first_name')
     city_managers = clan.city.managers.all().select_related('user') if clan.city else []
 
-    # Active accounts for grant modal
-    users = Account.objects.filter(is_active=True).select_related('account_profile').order_by('first_name', 'username')
+    # Active accounts for grant modal (cached 300s)
+    users = cache.get_or_set(
+        'dashboard_all_users_list',
+        lambda: list(Account.objects.filter(is_active=True).select_related('account_profile').only('id', 'first_name', 'last_name', 'username', 'email', 'account_profile__id').order_by('first_name', 'username')),
+        300
+    )
 
     # Forms
     clan_edit_form = ClanForm(instance=clan)
