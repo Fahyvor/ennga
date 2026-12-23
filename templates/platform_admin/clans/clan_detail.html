@@ -216,7 +216,7 @@
           {% endif %}
         </div>
         <p class="text-muted mb-0 mt-1" style="font-size: 14px;">
-          📍 {{ clan.city.name|default:"City Unspecified" }}, {{ clan.state.name|default:"State Unspecified" }} &bull; {{ clan.geo_political_zone.name|default:"Zone Unspecified" }}
+          📍 {% if clan.city %}<a href="{% url 'platform_admin:lga-detail' pk=clan.city.id %}" style="color: inherit; text-decoration: underline;">{{ clan.city.name }}</a>{% else %}City Unspecified{% endif %}, {{ clan.state.name|default:"State Unspecified" }} &bull; {{ clan.geo_political_zone.name|default:"Zone Unspecified" }}
         </p>
       </div>
 
@@ -1427,7 +1427,13 @@
               </tr>
               <tr>
                 <td class="text-muted pl-0" style="white-space: nowrap;">City / LGA:</td>
-                <td class="font-weight-600 text-right pr-0" style="word-break: break-word;">{{ clan.city.name|default:"-" }}</td>
+                <td class="font-weight-600 text-right pr-0" style="word-break: break-word;">
+                  {% if clan.city %}
+                    <a href="{% url 'platform_admin:lga-detail' pk=clan.city.id %}" style="color: var(--brand-dark); text-decoration: underline;">{{ clan.city.name }}</a>
+                  {% else %}
+                    -
+                  {% endif %}
+                </td>
               </tr>
               <tr>
                 <td class="text-muted pl-0" style="white-space: nowrap;">State:</td>

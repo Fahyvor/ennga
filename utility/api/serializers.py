@@ -37,6 +37,50 @@ class CitySerializer(serializers.ModelSerializer):
         fields = ["id", "name", "clan_cities"]
 
 
+class CityManageSerializer(serializers.ModelSerializer):
+    state_name = serializers.CharField(source='state.name', read_only=True)
+    geo_political_zone_name = serializers.CharField(source='geo_political_zone.name', read_only=True)
+    tribe_name = serializers.CharField(source='tribe.name', read_only=True)
+
+    class Meta:
+        model = City
+        fields = [
+            "id",
+            "name",
+            "state",
+            "state_name",
+            "geo_political_zone",
+            "geo_political_zone_name",
+            "tribe",
+            "tribe_name",
+            "country",
+            "is_deleted",
+        ]
+
+    def validate_name(self, value):
+        cleaned = ' '.join((value or '').strip().split())
+        if not cleaned:
+            raise serializers.ValidationError("Local Government name is required.")
+        return cleaned
+
+    def validate(self, attrs):
+        name = attrs.get('name', getattr(self.instance, 'name', None))
+        state = attrs.get('state', getattr(self.instance, 'state', None))
+        if name:
+            dup_qs = City.objects.filter(name__iexact=name, is_deleted=False)
+            dup_qs = dup_qs.filter(state=state) if state else dup_qs.filter(state__isnull=True)
+            if self.instance:
+                dup_qs = dup_qs.exclude(pk=self.instance.pk)
+            if dup_qs.exists():
+                raise serializers.ValidationError({"name": "This Local Government already exists in the selected State."})
+        if state:
+            if not attrs.get('geo_political_zone') and state.geo_political_zone:
+                attrs['geo_political_zone'] = state.geo_political_zone
+            if not attrs.get('country') and state.country:
+                attrs['country'] = state.country
+        return attrs
+
+
 class StateSerializer(serializers.ModelSerializer):
     city_states = CitySerializer(many=True, read_only=True)
     class Meta:

@@ -199,6 +199,12 @@ class City(models.Model):
 
     def get_geo_physical_city_create_view_url(self):
         return reverse('platform_admin:geo-physical-city-create-view', kwargs={'city_location_pk': self.pk})
+
+    def get_lga_detail_url(self):
+        return reverse('platform_admin:lga-detail', kwargs={'pk': self.pk})
+
+    def get_lga_edit_url(self):
+        return reverse('platform_admin:lga-edit', kwargs={'pk': self.pk})
     
 
 import re

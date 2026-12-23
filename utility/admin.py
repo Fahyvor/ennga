@@ -36,8 +36,11 @@ class StateInline(admin.TabularInline):
 
 class CityAdmin(admin.ModelAdmin):
     inlines = [ClanInline]
-    list_display = ('name', 'id')
-    search_fields = ['name',]
+    list_display = ('name', 'state', 'geo_political_zone', 'tribe', 'is_deleted', 'id')
+    list_filter = ('state', 'geo_political_zone', 'is_deleted')
+    list_editable = ('state',)
+    list_select_related = ('state', 'geo_political_zone', 'tribe')
+    search_fields = ['name', 'state__name']
 
     def has_delete_permission(self, request, obj=None):
         return False

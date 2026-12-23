@@ -18,6 +18,7 @@ from utility.models import (
     NODE_TYPE_CHOICES, ROAD_RELATION_CHOICES, ROAD_SURFACE_CHOICES, ROAD_CONDITION_CHOICES
 )
 from .forms_clan import ClanForm, SubClanForm
+from .views_lgas import INCOMPLETE_LGA_Q
 from django.core.paginator import EmptyPage, PageNotAnInteger, Paginator
 from django.views.generic import ( ListView, DetailView, CreateView, 
                                     UpdateView, DeleteView, RedirectView, View, TemplateView)
@@ -34,6 +35,8 @@ def dashboard(request):
     assigned_subclans = profile.subclan_managers.filter(is_deleted=False).select_related('clan', 'city', 'state') if profile else SubClan.objects.none()
 
     # Cached KPIs & counts (300s) to eliminate repeated DB round-trips
+    total_lgas_count = cache.get_or_set('kpi_total_lgas', lambda: City.objects.filter(is_deleted=False).count(), 300)
+    incomplete_lgas_count = cache.get_or_set('kpi_incomplete_lgas', lambda: City.objects.filter(is_deleted=False).filter(INCOMPLETE_LGA_Q).count(), 300)
     total_clans_count = cache.get_or_set('kpi_total_clans', lambda: Clan.objects.filter(is_deleted=False).count(), 300)
     total_subclans_count = cache.get_or_set('kpi_total_subclans', lambda: SubClan.objects.filter(is_deleted=False).count(), 300)
     ROAD_NODE_TYPES = ['MAJOR_ROAD', 'SUB_ROAD', 'STREET', 'CLOSE', 'LINK_ROAD', 'META_ROAD']
@@ -74,6 +77,8 @@ def dashboard(request):
         'assigned_clans': assigned_clans,
         'assigned_subclans': assigned_subclans,
         'admin_recent_clans': admin_recent_clans,
+        'total_lgas_count': total_lgas_count,
+        'incomplete_lgas_count': incomplete_lgas_count,
         'total_clans_count': total_clans_count,
         'total_subclans_count': total_subclans_count,
         'total_roads_count': total_roads_count,

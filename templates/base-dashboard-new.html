@@ -460,6 +460,20 @@
         </a>
       </li>
 
+      <li class="{% if '/lgas/' in request.path %}mm-active{% endif %}">
+        <a href="{% url 'platform_admin:lga-list' %}" aria-expanded="false">
+          <div class="nav_icon_small">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
+              <circle cx="12" cy="10" r="3"></circle>
+            </svg>
+          </div>
+          <div class="nav_title">
+            <span>Local Govts (LGAs)</span>
+          </div>
+        </a>
+      </li>
+
       <li class="{% if '/clans/' in request.path and '/subclans/' not in request.path %}mm-active{% endif %}">
         <a href="{% url 'platform_admin:clan-list' %}" aria-expanded="false">
           <div class="nav_icon_small">

@@ -34,8 +34,11 @@ def geo_physical_detail_view(request, pk):
 
         if form.is_valid():
             clan = form.instance.clan
-            form.instance.geo_political_zone = clan.city.state.geo_political_zone
-            form.instance.state = clan.city.state
+            target_state = (clan.city.state if clan.city and clan.city.state else clan.state)
+            form.instance.geo_political_zone = (
+                target_state.geo_political_zone if target_state else clan.geo_political_zone
+            )
+            form.instance.state = target_state
             form.instance.city = clan.city
             form.save()
             messages.success(request, "Data added successfully!!!")
@@ -50,7 +53,9 @@ def geo_physical_detail_view(request, pk):
 
         if form.is_valid():
             city = form.instance.city
-            form.instance.geo_political_zone = city.state.geo_political_zone
+            form.instance.geo_political_zone = (
+                city.state.geo_political_zone if city.state else city.geo_political_zone
+            )
             form.instance.state = city.state
             form.save()
             messages.success(request, "Data added successfully!!!")
@@ -230,7 +235,9 @@ def geo_physical_city_create_view(request, city_location_pk):
 
         form.instance.user = request.user.account_profile
         form.instance.country = nigeria_as_country_location
-        form.instance.geo_political_zone = city.state.geo_political_zone
+        form.instance.geo_political_zone = (
+            city.state.geo_political_zone if city.state else city.geo_political_zone
+        )
         form.instance.state = city.state
         form.instance.city = city
         newly_saved_form = form.save()

@@ -81,6 +81,11 @@ def invalidate_clan_caches():
         'all_states_list',
         'all_states_simple',
         'all_geo_zones_list',
+        'kpi_total_lgas',
+        'kpi_incomplete_lgas',
+        'kpi_complete_lgas',
+        'kpi_no_clans_lgas',
+        'kpi_archived_lgas',
     ])
 
 
@@ -375,7 +380,7 @@ def subclan_list_view(request):
     if city_id:
         try:
             city_id_int = int(city_id)
-            selected_city = City.objects.filter(id=city_id_int).first()
+            selected_city = City.objects.filter(id=city_id_int, is_deleted=False).first()
             if selected_city and selected_state and selected_city.state_id != selected_state.id:
                 selected_city = None
                 city_id = None
@@ -384,7 +389,7 @@ def subclan_list_view(request):
                     Q(city_id=selected_city.id) | Q(clan__city_id=selected_city.id)
                 )
         except (ValueError, TypeError):
-            selected_city = City.objects.filter(name__iexact=city_id).first()
+            selected_city = City.objects.filter(name__iexact=city_id, is_deleted=False).first()
             if selected_city and selected_state and selected_city.state_id != selected_state.id:
                 selected_city = None
                 city_id = None
@@ -459,7 +464,7 @@ def subclan_list_view(request):
 
     # Contextual dropdowns: if state is selected, filter available cities and clans
     if selected_state:
-        available_cities = list(City.objects.filter(state=selected_state).order_by('name'))
+        available_cities = list(City.objects.filter(state=selected_state, is_deleted=False).order_by('name'))
         available_clans = list(Clan.objects.filter(
             Q(state_id=selected_state.id) | Q(city__state_id=selected_state.id),
             is_deleted=False
@@ -1031,7 +1036,7 @@ def subclan_create_for_clan_view(request, clan_id):
         city_id = request.POST.get('city') or (clan.city.id if clan.city else None)
         state_id = request.POST.get('state') or (clan.state.id if clan.state else None)
 
-        city = City.objects.filter(id=city_id).first() if city_id else clan.city
+        city = City.objects.filter(id=city_id, is_deleted=False).first() if city_id else clan.city
         state = State.objects.filter(id=state_id).first() if state_id else (city.state if city else clan.state)
         geo_zone = (state.geo_political_zone if state else clan.geo_political_zone)
 
@@ -1144,7 +1149,7 @@ def subclan_create_general_view(request):
 
         city_id = request.POST.get('city') or (clan.city.id if clan.city else None)
         state_id = request.POST.get('state') or (clan.state.id if clan.state else None)
-        city = City.objects.filter(id=city_id).first() if city_id else clan.city
+        city = City.objects.filter(id=city_id, is_deleted=False).first() if city_id else clan.city
         state = State.objects.filter(id=state_id).first() if state_id else (city.state if city else clan.state)
         geo_zone_id = request.POST.get('geo_political_zone')
         geo_zone = GeoPoliticalZone.objects.filter(id=geo_zone_id).first() if geo_zone_id else (
@@ -1273,7 +1278,7 @@ def subclan_edit_view(request, pk):
             state_id = request.POST.get('state')
 
             if city_id:
-                subclan.city = City.objects.filter(id=city_id).first()
+                subclan.city = City.objects.filter(id=city_id, is_deleted=False).first()
             if state_id:
                 subclan.state = State.objects.filter(id=state_id).first()
 

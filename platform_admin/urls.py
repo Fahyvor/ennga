@@ -33,6 +33,19 @@ from .views_clans import (
     infrastructure_edit_view,
     infrastructure_delete_view,
 )
+from .views_lgas import (
+    lga_list_view,
+    lga_detail_view,
+    lga_create_view,
+    lga_edit_view,
+    lga_bulk_update_view,
+    lga_archive_view,
+    lga_restore_view,
+    lga_grant_access_view,
+    lga_revoke_access_view,
+    lga_assign_clan_view,
+    lga_merge_view,
+)
 from .views_csv_import import territorial_nodes_import_csv_view
 from .views_market_sector import (
     market_sector_data_list_view, list_search_market_sector_data_view, market_sector_geo_zone_detail_view, list_load_market_sector_geo_zone_details_view, 
@@ -115,6 +128,19 @@ urlpatterns = [
     path('clans/<int:clan_id>/infrastructure/create/', infrastructure_create_for_clan_view, name='infrastructure-create-for-clan'),
     path('infrastructure/<int:pk>/edit/', infrastructure_edit_view, name='infrastructure-edit'),
     path('infrastructure/<int:pk>/delete/', infrastructure_delete_view, name='infrastructure-delete'),
+
+    # Local Government Areas (LGAs / Cities) Directory & Management
+    path('lgas/', lga_list_view, name='lga-list'),
+    path('lgas/create/', lga_create_view, name='lga-create'),
+    path('lgas/bulk-update/', lga_bulk_update_view, name='lga-bulk-update'),
+    path('lgas/<int:pk>/', lga_detail_view, name='lga-detail'),
+    path('lgas/<int:pk>/edit/', lga_edit_view, name='lga-edit'),
+    path('lgas/<int:pk>/archive/', lga_archive_view, name='lga-archive'),
+    path('lgas/<int:pk>/restore/', lga_restore_view, name='lga-restore'),
+    path('lgas/<int:pk>/grant-access/', lga_grant_access_view, name='lga-grant-access'),
+    path('lgas/<int:pk>/revoke-access/<int:profile_id>/', lga_revoke_access_view, name='lga-revoke-access'),
+    path('lgas/<int:pk>/assign-clan/', lga_assign_clan_view, name='lga-assign-clan'),
+    path('lgas/<int:pk>/merge/', lga_merge_view, name='lga-merge'),
 
     path('<user_id>/edit/', edit_account_view, name='edit-account'),
     path('change-password/', UpdatePassword.as_view(), name="update_password"),
